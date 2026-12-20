@@ -1593,6 +1593,7 @@ var CONFIG = {
   var SellerCopyLab = {
     config: CONFIG,
     getConfigUrl: getConfigUrl,
+    hydrateConfigLinks: hydrateConfigLinks,
     readProForm: readProForm,
     validatePro: validatePro,
     proRecordToText: proRecordToText,

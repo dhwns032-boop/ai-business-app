@@ -57,7 +57,7 @@
       <form id="fortune-form" class="panel form-grid" novalidate>
         <div class="field">
           <label for="f-name">이름 <span class="opt">(선택)</span></label>
-          <input id="f-name" name="name" type="text" maxlength="20" placeholder="예: 준영" autocomplete="given-name" />
+          <input id="f-name" name="name" type="text" maxlength="20" placeholder="예: 김하늘" autocomplete="given-name" />
         </div>
         <div class="field">
           <label for="f-birth">생년월일 <span class="req">*</span></label>
@@ -281,16 +281,42 @@
           <dl class="receipt">
             <div><dt>이름</dt><dd id="cd-name">—</dd></div>
             <div><dt>상담 상품</dt><dd id="cd-product">—</dd></div>
+            <div class="is-amount"><dt>결제 금액</dt><dd id="cd-amount">—</dd></div>
             <div><dt>상담 방식</dt><dd id="cd-method">—</dd></div>
             <div><dt>희망 시간대</dt><dd id="cd-slot">—</dd></div>
             <div><dt>연락처</dt><dd id="cd-contact">—</dd></div>
             <div><dt>질문 요약</dt><dd id="cd-question">—</dd></div>
           </dl>
+
+          <div id="cd-payment" class="pay-panel">
+            <h4 class="pay-title">결제·연락 진행 순서</h4>
+            <ol class="pay-steps">
+              <li><b>1</b><span><strong>결제</strong> 버튼으로 카드결제하거나, 아래 <strong>입금 계좌</strong>로 상담 금액을 보내 주세요.</span></li>
+              <li><b>2</b><span><strong>주문서 1클릭 복사</strong>를 누른 뒤 <strong>카카오톡 오픈채팅</strong>에 붙여 넣어 접수번호를 전달해 주세요.</span></li>
+              <li><b>3</b><span>입금·접수 확인 후 선택하신 상담 방식으로 24시간 이내에 연락드려요.</span></li>
+            </ol>
+
+            <div class="pay-bank" id="cd-bank-box">
+              <div class="pay-bank-info">
+                <span class="pay-label">입금 계좌</span>
+                <strong id="cd-bank-text">계좌 정보 연결 전</strong>
+              </div>
+              <button type="button" class="btn btn-ghost btn-small" id="cd-copy-bank">계좌번호 복사</button>
+            </div>
+
+            <div class="pay-actions">
+              <a class="btn btn-primary" id="cd-kakao" href="#" target="_blank" rel="noopener noreferrer">💬 카카오톡 오픈채팅으로 접수번호 전달</a>
+              <a class="btn btn-ghost" id="cd-store" href="#" target="_blank" rel="noopener noreferrer">🛒 네이버 스마트스토어에서 결제하기</a>
+              <button type="button" class="btn btn-ghost" id="cd-copy-order">📋 주문서 1클릭 복사</button>
+            </div>
+            <p class="pay-status" id="cd-link-status" role="status" aria-live="polite"></p>
+          </div>
+
           <div class="result-actions center">
             <button id="cd-copy" class="btn btn-ghost btn-small" type="button">접수 내용 복사</button>
             <button id="cd-new" class="btn btn-primary btn-small" type="button">새 신청서 작성</button>
           </div>
-          <p class="hint">※ 체험용 프로토타입에서는 접수 내용이 이 브라우저에만 저장됩니다. 실제 운영 시 이메일·폼 서비스로 전송되도록 연결하면 됩니다.</p>
+          <p class="hint" id="cd-sync-note">※ 접수 내용은 이 브라우저에 저장되며, 자동 전송이 연결되면 운영자에게도 전송됩니다. <span id="cd-sync-status"></span></p>
         </div>
       </div>
 

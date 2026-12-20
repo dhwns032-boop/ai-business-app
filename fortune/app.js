@@ -1,10 +1,33 @@
 /* =====================================================================
+   [운영 설정 CONFIG] — 아래 값만 채우면 결제·연락 화면이 바로 켜집니다.
+   ---------------------------------------------------------------------
+   · kakaoOpenChatUrl  : 카카오톡 오픈채팅방 주소 (예: https://open.kakao.com/o/xxxxxxx)
+   · naverSmartStoreUrl: 네이버 스마트스토어 상담 상품/주문 페이지 주소
+   · bankInfo          : 입금 계좌 { bank: '국민은행', account: '000-0000-0000', holder: '예금주' }
+                         (문자열 한 줄로 넣어도 됩니다. 비워 두면 '계좌 정보 연결 전'으로 표시)
+   · webhookUrl        : 접수 내용을 POST로 받을 주소
+                         (Google Apps Script 웹앱 / Formspree 등 · 비워 두면 전송하지 않음)
+   ※ 비워 둔 항목은 화면에 '오픈채팅/결제 링크 연결 전' 안내가 자연스럽게 표시됩니다.
+   ===================================================================== */
+var CONFIG = {
+  kakaoOpenChatUrl: '',
+  naverSmartStoreUrl: '',
+  bankInfo: {
+    bank: '',
+    account: '',
+    holder: ''
+  },
+  webhookUrl: ''
+};
+
+/* =====================================================================
    달빛결 — 사주·운세·타로 상담 체험 페이지 스크립트
    - 외부 라이브러리/서버 없이 브라우저에서 단독 실행
    - 사주 간이 만세력(년·월·일·시 기둥 + 오행 분포)
    - 오늘 일진과 일간의 관계로 오늘의 운세 생성
    - 22장 메이저 타로 3장 스프레드(정방향/역방향 해석)
    - 심층 상담 접수 폼(검증 → 접수번호 발급 → 접수 확인 UI)
+   - 상품화: 접수 즉시 금액·입금 계좌·카카오톡/스토어 연결·주문서 복사·웹훅 전송
    ===================================================================== */
 (function () {
   'use strict';
@@ -123,6 +146,12 @@
   var POSITIONS = ['지금의 흐름', '현재의 핵심', '앞으로의 조언'];
 
   var CONSULT_PRODUCTS = ['타로 심층 5장', '종합 사주 풀이', '연애·궁합 풀이', '재물·사업운 풀이'];
+  var CONSULT_PRODUCT_PRICE = {
+    '타로 심층 5장': 29000,
+    '종합 사주 풀이': 39000,
+    '연애·궁합 풀이': 49000,
+    '재물·사업운 풀이': 59000
+  };
   var CONSULT_SLOTS = ['평일 오전 (10~12시)', '평일 오후 (13~18시)', '평일 저녁 (19~22시)', '주말 오전 (10~12시)', '주말 오후 (13~18시)', '아무 때나 괜찮아요'];
   var CONSULT_METHODS = ['카카오톡', '전화', '이메일'];
   var STORAGE_KEY = 'dalbit.consultations.v1';
@@ -216,6 +245,47 @@
     if (y < 1900 || m < 1 || m > 12 || d < 1 || d > 31) return false;
     var dt = new Date(y, m - 1, d);
     return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+
+  function commaNum(n) {
+    var value = Math.round(Number(n) || 0);
+    var neg = value < 0;
+    var s = String(Math.abs(value));
+    var out = '';
+    while (s.length > 3) {
+      out = ',' + s.slice(-3) + out;
+      s = s.slice(0, -3);
+    }
+    return (neg ? '-' : '') + s + out;
+  }
+
+  function formatWon(n) {
+    return commaNum(n) + '원';
+  }
+
+  function isHttpUrl(url) {
+    return /^https?:\/\/[^\s]+$/i.test(String(url || '').trim());
+  }
+
+  function getProductPrice(product) {
+    var price = CONSULT_PRODUCT_PRICE[product];
+    return typeof price === 'number' ? price : 0;
+  }
+
+  function getBankInfo() {
+    var b = CONFIG.bankInfo;
+    if (typeof b === 'string') {
+      var s = b.trim();
+      return { text: s, bank: '', account: s, holder: '' };
+    }
+    if (!b || typeof b !== 'object') return { text: '', bank: '', account: '', holder: '' };
+    var bank = String(b.bank || '').trim();
+    var account = String(b.account || '').trim();
+    var holder = String(b.holder || '').trim();
+    if (!bank && !account) return { text: '', bank: '', account: '', holder: '' };
+    var text = [bank, account].filter(Boolean).join(' ');
+    if (holder) text += ' (예금주 ' + holder + ')';
+    return { text: text, bank: bank, account: account, holder: holder };
   }
 
   function showToast(message) {
@@ -970,11 +1040,16 @@
       time: data.time || '',
       timeUnknown: !!data.timeUnknown,
       product: data.product,
+      amount: getProductPrice(data.product),
       slot: data.slot,
       method: data.method,
       question: data.question.trim(),
       consent: true
     };
+  }
+
+  function recordAmount(record) {
+    return (record && typeof record.amount === 'number' && !isNaN(record.amount)) ? record.amount : getProductPrice(record ? record.product : '');
   }
 
   function recordToText(record) {
@@ -983,6 +1058,7 @@
       '접수번호: ' + record.id,
       '이름: ' + record.name,
       '상담 상품: ' + record.product,
+      '결제 금액: ' + formatWon(recordAmount(record)),
       '상담 방식: ' + record.method,
       '희망 시간대: ' + record.slot,
       '연락처: ' + record.contact,
@@ -992,23 +1068,166 @@
     return lines.join('\n');
   }
 
+  /* 카카오톡·문의 폼에 그대로 붙여 넣는 1클릭 주문서 */
+  function recordToOrderText(record) {
+    var lines = [
+      '[달빛결 심층 상담 주문서]',
+      '접수번호: ' + record.id,
+      '상담 상품: ' + record.product,
+      '결제 금액: ' + formatWon(recordAmount(record)),
+      '입금자명: ' + record.name,
+      '연락처: ' + record.contact,
+      '상담 방식: ' + record.method,
+      '희망 시간대: ' + record.slot,
+      '생년월일: ' + record.birth + (record.time ? ' (' + record.time + ')' : ' (시간 모름)'),
+      '질문: ' + record.question
+    ];
+    var bank = getBankInfo();
+    if (bank.text) lines.push('', '[입금 계좌]', bank.text);
+    if (isHttpUrl(CONFIG.naverSmartStoreUrl)) lines.push('결제 링크: ' + CONFIG.naverSmartStoreUrl.trim());
+    if (isHttpUrl(CONFIG.kakaoOpenChatUrl)) lines.push('오픈채팅: ' + CONFIG.kakaoOpenChatUrl.trim());
+    lines.push('', '위 접수번호로 상담 신청이 접수되었습니다.');
+    return lines.join('\n');
+  }
+
   var lastRecord = null;
+
+  function syncConfigLink(el, url, pendingLabel) {
+    if (!el) return;
+    if (isHttpUrl(url)) {
+      el.href = String(url).trim();
+      el.removeAttribute('aria-disabled');
+      el.classList.remove('is-pending');
+      el.title = '';
+    } else {
+      el.href = '#';
+      el.setAttribute('aria-disabled', 'true');
+      el.classList.add('is-pending');
+      el.title = pendingLabel || '링크 연결 전';
+    }
+  }
+
+  function renderBankBox() {
+    var box = $('cd-bank-box');
+    var textEl = $('cd-bank-text');
+    var copyBtn = $('cd-copy-bank');
+    var bank = getBankInfo();
+    if (!textEl) return;
+    if (bank.text) {
+      textEl.textContent = bank.text;
+      if (box) box.classList.remove('is-unset');
+      if (copyBtn) copyBtn.hidden = false;
+    } else {
+      textEl.textContent = '계좌 정보 연결 전';
+      if (box) box.classList.add('is-unset');
+      if (copyBtn) copyBtn.hidden = true;
+    }
+  }
+
+  function updatePaymentStatus() {
+    var el = $('cd-link-status');
+    if (!el) return;
+    var pending = [];
+    if (!isHttpUrl(CONFIG.kakaoOpenChatUrl)) pending.push('오픈채팅 링크');
+    if (!isHttpUrl(CONFIG.naverSmartStoreUrl)) pending.push('결제 링크');
+    if (!getBankInfo().text) pending.push('계좌 정보');
+    if (pending.length === 0) {
+      el.textContent = '결제·연락 버튼이 모두 연결되어 있어요.';
+    } else if (pending.length === 3) {
+      el.textContent = '오픈채팅/결제 링크 연결 전 · 계좌 정보 연결 전 — 주문서를 복사해 운영자에게 전달해 주세요.';
+    } else {
+      el.textContent = pending.join(' · ') + ' 연결 전 — 연결된 버튼으로 진행하거나 주문서를 복사해 전달해 주세요.';
+    }
+  }
+
+  function setSyncStatus(state) {
+    var el = $('cd-sync-status');
+    if (!el) return;
+    var text = '';
+    if (state === 'idle') {
+      text = isHttpUrl(CONFIG.webhookUrl) ? '' : '자동 전송 연결 전 — 주문서를 복사해 운영자에게 전달해 주세요.';
+    } else if (state === 'sending') {
+      text = '접수 내용을 운영자에게 전송하는 중…';
+    } else if (state === 'ok') {
+      text = '접수 내용이 운영자에게 전송되었어요. ✓';
+    } else if (state === 'fail') {
+      text = '자동 전송에 실패했어요. 주문서를 복사해 카카오톡으로 전달해 주세요.';
+    }
+    el.textContent = text;
+    el.className = 'sync-status' + (state && state !== 'idle' ? ' is-' + state : '');
+  }
+
+  /* CONFIG.webhookUrl(Apps Script / Formspree 등)로 비동기 POST 전송 */
+  function sendRecordToWebhook(record) {
+    var url = String(CONFIG.webhookUrl || '').trim();
+    if (!isHttpUrl(url)) {
+      setSyncStatus('idle');
+      return;
+    }
+    setSyncStatus('sending');
+    var payload = {
+      type: 'dalbit_consult',
+      id: record.id,
+      createdAt: record.createdAt,
+      name: record.name,
+      contact: record.contact,
+      birth: record.birth,
+      time: record.time || '',
+      timeUnknown: !!record.timeUnknown,
+      product: record.product,
+      amount: recordAmount(record),
+      method: record.method,
+      slot: record.slot,
+      question: record.question,
+      orderText: recordToOrderText(record)
+    };
+    try {
+      if (typeof fetch !== 'function') throw new Error('fetch unavailable');
+      var body = [];
+      Object.keys(payload).forEach(function (k) {
+        body.push(encodeURIComponent(k) + '=' + encodeURIComponent(payload[k] == null ? '' : String(payload[k])));
+      });
+      body.push('payload=' + encodeURIComponent(JSON.stringify(payload)));
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body.join('&'),
+        keepalive: true
+      }).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+        if (lastRecord === record) setSyncStatus('ok');
+      }).catch(function () {
+        if (lastRecord === record) setSyncStatus('fail');
+      });
+    } catch (e) {
+      if (lastRecord === record) setSyncStatus('fail');
+    }
+  }
 
   function showConsultDone(record) {
     lastRecord = record;
     if ($('cd-id')) $('cd-id').textContent = record.id;
     if ($('cd-name')) $('cd-name').textContent = record.name;
     if ($('cd-product')) $('cd-product').textContent = record.product;
+    if ($('cd-amount')) $('cd-amount').textContent = formatWon(recordAmount(record));
     if ($('cd-method')) $('cd-method').textContent = record.method;
     if ($('cd-slot')) $('cd-slot').textContent = record.slot;
     if ($('cd-contact')) $('cd-contact').textContent = record.contact;
     if ($('cd-question')) $('cd-question').textContent = record.question;
+
+    syncConfigLink($('cd-kakao'), CONFIG.kakaoOpenChatUrl, '오픈채팅 링크 연결 전');
+    syncConfigLink($('cd-store'), CONFIG.naverSmartStoreUrl, '결제 링크 연결 전');
+    renderBankBox();
+    updatePaymentStatus();
+    setSyncStatus('idle');
 
     if ($('consult-form')) $('consult-form').hidden = true;
     if ($('consult-done')) $('consult-done').hidden = false;
 
     var doneEl = $('consult-done');
     if (doneEl && doneEl.scrollIntoView) doneEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    sendRecordToWebhook(record);
   }
 
   function resetConsultForm() {
@@ -1107,6 +1326,50 @@
       });
     }
 
+    var orderCopyBtn = $('cd-copy-order');
+    if (orderCopyBtn) {
+      orderCopyBtn.addEventListener('click', function () {
+        if (!lastRecord) return;
+        copyText(recordToOrderText(lastRecord)).then(function (ok) {
+          showToast(ok ? '주문서를 복사했어요. 카카오톡에 붙여 넣어 주세요.' : '복사에 실패했어요. 직접 선택해 복사해 주세요.');
+        });
+      });
+    }
+
+    var bankCopyBtn = $('cd-copy-bank');
+    if (bankCopyBtn) {
+      bankCopyBtn.addEventListener('click', function () {
+        var bank = getBankInfo();
+        if (!bank.text) {
+          showToast('입금 계좌가 아직 연결 전이에요.');
+          return;
+        }
+        copyText(bank.text).then(function (ok) {
+          showToast(ok ? '입금 계좌를 복사했어요' : '복사에 실패했어요. 직접 선택해 복사해 주세요.');
+        });
+      });
+    }
+
+    var kakaoLink = $('cd-kakao');
+    if (kakaoLink) {
+      kakaoLink.addEventListener('click', function (ev) {
+        if (!isHttpUrl(CONFIG.kakaoOpenChatUrl)) {
+          ev.preventDefault();
+          showToast('오픈채팅 링크 연결 전이에요. 주문서를 복사해 운영자에게 전달해 주세요.');
+        }
+      });
+    }
+
+    var storeLink = $('cd-store');
+    if (storeLink) {
+      storeLink.addEventListener('click', function (ev) {
+        if (!isHttpUrl(CONFIG.naverSmartStoreUrl)) {
+          ev.preventDefault();
+          showToast('결제 링크 연결 전이에요. 주문서를 복사해 운영자에게 전달해 주세요.');
+        }
+      });
+    }
+
     var newBtn = $('cd-new');
     if (newBtn) newBtn.addEventListener('click', resetConsultForm);
 
@@ -1150,6 +1413,7 @@
 
   /* 테스트/확장용 공개 API */
   var Dalbit = {
+    config: CONFIG,
     computeSaju: computeSaju,
     buildFortune: buildFortune,
     renderFortune: renderFortune,
@@ -1158,6 +1422,9 @@
     showConsultErrors: showConsultErrors,
     makeRequestId: makeRequestId,
     recordToText: recordToText,
+    recordToOrderText: recordToOrderText,
+    getProductPrice: getProductPrice,
+    getBankInfo: getBankInfo,
     resetTarotState: resetTarotState,
     pickCard: pickCard,
     autoDrawTarot: autoDrawTarot,

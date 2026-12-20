@@ -1422,6 +1422,149 @@ footer {
   display: none !important;
 }
 
+/* ---------- 결제·연락 연결 패널 (상품화) ---------- */
+.receipt > div.is-amount dd {
+  color: var(--gold-2);
+  font-weight: 700;
+}
+
+.pay-panel {
+  max-width: 640px;
+  margin: 6px auto 20px;
+  padding: 20px 18px;
+  border-radius: 18px;
+  background: rgba(233, 196, 106, 0.06);
+  border: 1px solid rgba(233, 196, 106, 0.28);
+  text-align: left;
+}
+
+.pay-title {
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--gold-2);
+  margin-bottom: 12px;
+}
+
+.pay-steps {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.pay-steps li b {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  background: rgba(233, 196, 106, 0.18);
+  color: var(--gold-2);
+  border: 1px solid rgba(233, 196, 106, 0.4);
+}
+
+.pay-steps li strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pay-bank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(9, 8, 22, 0.55);
+  border: 1px dashed rgba(233, 196, 106, 0.45);
+}
+
+.pay-bank-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pay-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+.pay-bank-info strong {
+  font-size: 0.92rem;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.pay-bank.is-unset {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.pay-bank.is-unset strong {
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pay-actions .btn {
+  flex: 1 1 220px;
+}
+
+.pay-actions .btn[aria-disabled="true"],
+.pay-actions .btn.is-pending {
+  opacity: 0.55;
+  border-style: dashed;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.pay-status {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+.sync-status {
+  color: var(--dim);
+}
+
+.sync-status.is-sending {
+  color: var(--gold-2);
+}
+
+.sync-status.is-ok {
+  color: var(--ok);
+}
+
+.sync-status.is-fail {
+  color: var(--danger);
+}
+
 /* ---------- 반응형 ---------- */
 @media (max-width: 980px) {
   .tarot-deck {

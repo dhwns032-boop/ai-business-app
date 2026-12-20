@@ -1,9 +1,28 @@
 /* =====================================================================
+   [수익화 설정 CONFIG] — 주소만 넣으면 솔로팀랩 전환 퍼널이 바로 켜집니다.
+   ---------------------------------------------------------------------
+   · ebookUrl      : 《AI 4인 팀으로 혼자 사업하기》 전자책·프롬프트 40선 판매 링크
+                     (크몽 · 스마트스토어 · Gumroad · Etsy 등)
+   · agencyUrl     : 셀러 자동화 세팅(맞춤 세팅 대행) 신청 링크 (카카오톡 오픈채팅 · 폼 등)
+   · proInquiryUrl : (선택) Pro 팩 견적 문의 링크. 비워 두면 agencyUrl을 대신 사용
+   · webhookUrl    : (선택) Pro 팩 사전 신청 내용을 POST로 받을 주소
+                     (Google Apps Script 웹앱 / Formspree 등)
+   ※ 비워 둔 링크는 화면에 '링크 연결 전' 안내가 자연스럽게 표시됩니다.
+   ===================================================================== */
+var CONFIG = {
+  ebookUrl: '',
+  agencyUrl: '',
+  proInquiryUrl: '',
+  webhookUrl: ''
+};
+
+/* =====================================================================
    셀러카피랩 — 1인 셀러용 카피·해시태그 생성기 + 마진 계산기
    - 서버·외부 API 없이 브라우저에서 단독 실행 (오프라인 동작)
    - 규칙 기반 카피 엔진: 상품명 → 상품명 5안 · 후킹 카피 5안 · 상세 문단
      · SNS 캡션 · 해시태그 20개 · 홍보 문자
    - 마진 계산기: 순이익/마진율/손익분기/목표 마진 판매가/시뮬레이션
+   - 상품화: 솔로팀랩 전자책·자동화 세팅 배너 + Pro 팩 사전 신청/견적 퍼널
    ===================================================================== */
 (function () {
   'use strict';
@@ -161,6 +180,23 @@
     } catch (e) {
       return false;
     }
+  }
+
+  function isValidHttpUrl(url) {
+    return /^https?:\/\/[^\s]+$/i.test(String(url || '').trim());
+  }
+
+  function isValidPhone(v) {
+    var s = String(v).replace(/[\s\-()]/g, '');
+    return /^01[016789]\d{3,4}\d{4}$/.test(s);
+  }
+
+  function isValidEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v));
+  }
+
+  function isValidContact(v) {
+    return isValidPhone(v) || isValidEmail(v);
   }
 
   function splitList(str, limit) {
@@ -1214,6 +1250,293 @@
     }
   }
 
+  /* ============================ 5-2. 솔로팀랩 전환 퍼널 CONFIG ============================ */
+
+  var PENDING_LABEL = {
+    ebookUrl: '전자책 판매 링크 연결 전이에요. 곧 열릴 예정이에요.',
+    agencyUrl: '셀러 자동화 세팅 문의 링크 연결 전이에요. 아래 Pro 팩 사전 신청을 이용해 주세요.',
+    proInquiryUrl: '견적 문의 링크 연결 전이에요. 신청 내용을 복사해 전달해 주세요.'
+  };
+
+  function getConfigUrl(key) {
+    if (key === 'proInquiryUrl') {
+      if (isValidHttpUrl(CONFIG.proInquiryUrl)) return String(CONFIG.proInquiryUrl).trim();
+      if (isValidHttpUrl(CONFIG.agencyUrl)) return String(CONFIG.agencyUrl).trim();
+      return '';
+    }
+    return isValidHttpUrl(CONFIG[key]) ? String(CONFIG[key]).trim() : '';
+  }
+
+  function hydrateConfigLinks() {
+    var links = document.querySelectorAll('[data-config-link]');
+    for (var i = 0; i < links.length; i++) {
+      var el = links[i];
+      var key = el.getAttribute('data-config-link');
+      var url = getConfigUrl(key);
+      if (url) {
+        el.href = url;
+        el.classList.remove('is-pending');
+        el.removeAttribute('aria-disabled');
+        el.title = '';
+      } else {
+        el.href = '#';
+        el.classList.add('is-pending');
+        el.setAttribute('aria-disabled', 'true');
+        el.title = '링크 연결 전';
+      }
+      el.addEventListener('click', function (ev) {
+        var linkKey = this.getAttribute('data-config-link');
+        if (!getConfigUrl(linkKey)) {
+          ev.preventDefault();
+          showToast(PENDING_LABEL[linkKey] || '링크 연결 전이에요. 곧 열릴 예정이에요.');
+        }
+      });
+    }
+    var chips = document.querySelectorAll('[data-pending-for]');
+    for (var j = 0; j < chips.length; j++) {
+      var chip = chips[j];
+      var chipKey = chip.getAttribute('data-pending-for');
+      chip.hidden = !!getConfigUrl(chipKey);
+    }
+  }
+
+  function initFunnel() {
+    hydrateConfigLinks();
+    var openBtns = document.querySelectorAll('[data-open-pro]');
+    for (var i = 0; i < openBtns.length; i++) {
+      openBtns[i].addEventListener('click', function () {
+        var target = $('pro');
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if ($('pro-form') && !$('pro-form').hidden && $('p-name')) {
+          setTimeout(function () {
+            if ($('p-name') && $('p-name').focus) $('p-name').focus();
+          }, 380);
+        }
+      });
+    }
+  }
+
+  /* ============================ 5-3. Pro 팩 사전 신청 ============================ */
+
+  var PRO_STORAGE_KEY = 'sellercopy.pro.v1';
+  var lastProRecord = null;
+
+  function readProForm() {
+    var interests = [];
+    var boxes = document.querySelectorAll('#pro-form input[name="interest"]:checked');
+    for (var i = 0; i < boxes.length; i++) interests.push(boxes[i].value);
+    return {
+      name: $('p-name') ? $('p-name').value.trim() : '',
+      contact: $('p-contact') ? $('p-contact').value.trim() : '',
+      channel: $('p-channel') ? $('p-channel').value : '스마트스토어',
+      interests: interests,
+      message: $('p-message') ? $('p-message').value.trim() : '',
+      consent: $('p-consent') ? $('p-consent').checked : false
+    };
+  }
+
+  function validatePro(data) {
+    var errors = {};
+    var name = String(data.name || '').trim();
+    if (!name) errors.name = '이름을 입력해 주세요.';
+    else if (name.length > 20) errors.name = '이름은 20자 이하로 입력해 주세요.';
+    var contact = String(data.contact || '').trim();
+    if (!contact) errors.contact = '연락처를 입력해 주세요.';
+    else if (!isValidContact(contact)) errors.contact = '휴대폰 번호(01로 시작) 또는 이메일 형식으로 입력해 주세요.';
+    if (!data.consent) errors.consent = '개인정보 수집·이용에 동의해 주세요.';
+    return errors;
+  }
+
+  function showProErrors(errors) {
+    var map = { name: 'err-p-name', contact: 'err-p-contact', consent: 'err-p-consent' };
+    var keys = ['name', 'contact', 'consent'];
+    for (var i = 0; i < keys.length; i++) {
+      var el = $(map[keys[i]]);
+      if (el) {
+        el.textContent = errors[keys[i]] || '';
+        el.hidden = !errors[keys[i]];
+      }
+    }
+    var inputIds = { name: 'p-name', contact: 'p-contact', consent: 'p-consent' };
+    for (var k in inputIds) {
+      if (!Object.prototype.hasOwnProperty.call(inputIds, k)) continue;
+      var inp = $(inputIds[k]);
+      if (inp && inp.setAttribute) inp.setAttribute('aria-invalid', errors[k] ? 'true' : 'false');
+    }
+  }
+
+  function makeProId(now) {
+    var y = String(now.getFullYear()).slice(-2);
+    var m = pad2(now.getMonth() + 1);
+    var d = pad2(now.getDate());
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var code = '';
+    for (var i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return 'SP-' + y + m + d + '-' + code;
+  }
+
+  function buildProRecord(data, now) {
+    return {
+      id: makeProId(now),
+      createdAt: now.toISOString(),
+      name: data.name.trim(),
+      contact: data.contact.trim(),
+      channel: data.channel,
+      interests: data.interests.slice(),
+      message: data.message.trim(),
+      consent: true
+    };
+  }
+
+  function saveProRecord(record) {
+    try {
+      var raw = window.localStorage.getItem(PRO_STORAGE_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) list = [];
+      list.unshift(record);
+      if (list.length > 20) list = list.slice(0, 20);
+      window.localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {
+      /* 저장소를 쓸 수 없으면 넘어감 */
+    }
+  }
+
+  function proRecordToText(record) {
+    var created = '';
+    if (record.createdAt) {
+      var dt = new Date(record.createdAt);
+      if (!isNaN(dt.getTime())) created = dt.getFullYear() + '.' + pad2(dt.getMonth() + 1) + '.' + pad2(dt.getDate());
+    }
+    var lines = [
+      '[셀러카피랩 Pro 팩 사전 신청]',
+      '접수번호: ' + record.id,
+      '이름: ' + record.name,
+      '연락처: ' + record.contact,
+      '판매 채널: ' + record.channel,
+      '관심 기능: ' + (record.interests.length ? record.interests.join(', ') : '미선택'),
+      '문의 내용: ' + (record.message || '없음'),
+      '접수일: ' + created
+    ];
+    var inquiryUrl = getConfigUrl('proInquiryUrl');
+    if (inquiryUrl) lines.push('문의 링크: ' + inquiryUrl);
+    return lines.join('\n');
+  }
+
+  function setProSyncStatus(state) {
+    var el = $('pro-sync-status');
+    if (!el) return;
+    var text = '';
+    if (state === 'idle') {
+      text = isValidHttpUrl(CONFIG.webhookUrl) ? '' : '자동 전송 연결 전 — 신청 내용 복사를 이용해 주세요.';
+    } else if (state === 'sending') {
+      text = '운영자에게 전송하는 중…';
+    } else if (state === 'ok') {
+      text = '운영자에게 전송되었어요. ✓';
+    } else if (state === 'fail') {
+      text = '자동 전송에 실패했어요. 신청 내용을 복사해 전달해 주세요.';
+    }
+    el.textContent = text;
+    el.className = 'sync-status' + (state && state !== 'idle' ? ' is-' + state : '');
+  }
+
+  function sendProToWebhook(record) {
+    var url = String(CONFIG.webhookUrl || '').trim();
+    if (!isValidHttpUrl(url)) {
+      setProSyncStatus('idle');
+      return;
+    }
+    setProSyncStatus('sending');
+    var payload = {
+      type: 'sellercopy_pro',
+      id: record.id,
+      createdAt: record.createdAt,
+      name: record.name,
+      contact: record.contact,
+      channel: record.channel,
+      interests: record.interests.join(', '),
+      message: record.message,
+      inquiryText: proRecordToText(record)
+    };
+    try {
+      if (typeof fetch !== 'function') throw new Error('fetch unavailable');
+      var body = [];
+      Object.keys(payload).forEach(function (k) {
+        body.push(encodeURIComponent(k) + '=' + encodeURIComponent(payload[k] == null ? '' : String(payload[k])));
+      });
+      body.push('payload=' + encodeURIComponent(JSON.stringify(payload)));
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body.join('&'),
+        keepalive: true
+      }).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+        if (lastProRecord === record) setProSyncStatus('ok');
+      }).catch(function () {
+        if (lastProRecord === record) setProSyncStatus('fail');
+      });
+    } catch (e) {
+      if (lastProRecord === record) setProSyncStatus('fail');
+    }
+  }
+
+  function showProDone(record) {
+    lastProRecord = record;
+    if ($('pro-id')) $('pro-id').textContent = record.id;
+    if ($('pro-name')) $('pro-name').textContent = record.name;
+    if ($('pro-contact')) $('pro-contact').textContent = record.contact;
+    if ($('pro-channel')) $('pro-channel').textContent = record.channel;
+    if ($('pro-interests')) $('pro-interests').textContent = record.interests.length ? record.interests.join(', ') : '미선택';
+    if ($('pro-message')) $('pro-message').textContent = record.message || '—';
+    setProSyncStatus('idle');
+    if ($('pro-form')) $('pro-form').hidden = true;
+    if ($('pro-done')) $('pro-done').hidden = false;
+    var doneEl = $('pro-done');
+    if (doneEl && doneEl.scrollIntoView) doneEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    sendProToWebhook(record);
+  }
+
+  function resetProForm() {
+    var form = $('pro-form');
+    if (form && form.reset) form.reset();
+    showProErrors({});
+    if ($('pro-done')) $('pro-done').hidden = true;
+    if ($('pro-form')) $('pro-form').hidden = false;
+    if ($('p-name') && $('p-name').focus) $('p-name').focus();
+  }
+
+  function handleProSubmit(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var data = readProForm();
+    var errors = validatePro(data);
+    showProErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      var first = errors.name ? 'p-name' : (errors.contact ? 'p-contact' : 'p-consent');
+      if ($(first) && $(first).focus) $(first).focus();
+      return;
+    }
+    var record = buildProRecord(data, new Date());
+    saveProRecord(record);
+    showProDone(record);
+    showToast('Pro 팩 사전 신청이 접수되었어요');
+  }
+
+  function initPro() {
+    var form = $('pro-form');
+    if (form) form.addEventListener('submit', handleProSubmit);
+    var copyBtn = $('pro-copy');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        if (!lastProRecord) return;
+        copyText(proRecordToText(lastProRecord)).then(function (ok) {
+          showToast(ok ? '신청 내용을 복사했어요. 문의처에 붙여 넣어 주세요.' : '복사에 실패했어요. 직접 선택해 복사해 주세요.');
+        });
+      });
+    }
+    var newBtn = $('pro-new');
+    if (newBtn) newBtn.addEventListener('click', resetProForm);
+  }
+
   /* ============================ 6. 탭 ============================ */
 
   function activateTab(name) {
@@ -1256,6 +1579,8 @@
     initTabs();
     initGenerator();
     initMargin();
+    initFunnel();
+    initPro();
   }
 
   if (document.readyState === 'loading') {
@@ -1266,6 +1591,11 @@
 
   /* 테스트/확장용 공개 API */
   var SellerCopyLab = {
+    config: CONFIG,
+    getConfigUrl: getConfigUrl,
+    readProForm: readProForm,
+    validatePro: validatePro,
+    proRecordToText: proRecordToText,
     generateCopy: generateCopy,
     calcMargin: calcMargin,
     validateGenerator: validateGenerator,

@@ -23,11 +23,21 @@
     <nav class="top-nav" aria-label="주요 메뉴">
       <a href="#generator" id="nav-generator">카피 생성기</a>
       <a href="#margin" id="nav-margin">마진 계산기</a>
+      <a href="#solo" class="nav-wide">전자책·세팅</a>
+      <a href="#pro" class="nav-wide">Pro 팩</a>
       <a href="#about">이용 안내</a>
     </nav>
   </header>
 
   <main id="top">
+    <!-- ================= 상단 전환 배너 (솔로팀랩) ================= -->
+    <section class="promo-bar" aria-label="솔로팀랩 전자책·자동화 세팅 안내">
+      <div class="promo-bar-inner">
+        <p class="promo-bar-text"><span class="promo-kicker">솔로팀랩</span> 《AI 4인 팀으로 혼자 사업하기》 전자책 + 프롬프트 40선 — 출시 기념 <strong>19,900원</strong> <span class="promo-was">29,900원</span></p>
+        <a class="promo-bar-cta" id="top-ebook-cta" data-config-link="ebookUrl" href="#" target="_blank" rel="noopener noreferrer">전자책 보기 →</a>
+      </div>
+    </section>
+
     <!-- ================= HERO ================= -->
     <section class="hero">
       <div class="hero-copy">
@@ -169,6 +179,19 @@
                 </div>
               </div>
               <div id="gen-blocks" class="blocks"></div>
+
+              <div class="funnel-card" id="gen-funnel">
+                <div class="funnel-copy">
+                  <p class="funnel-eyebrow">솔로팀랩 · 다음 단계</p>
+                  <h3>이 카피를 상세페이지·CS·업로드까지 자동화하고 싶다면</h3>
+                  <p>《AI 4인 팀으로 혼자 사업하기》 전자책 + 프롬프트 40선으로 혼자서도 팀처럼 일하는 세팅을 그대로 따라 해 보세요. 막막하면 맞춤 자동화 세팅도 도와드려요.</p>
+                </div>
+                <div class="funnel-actions">
+                  <a class="btn btn-primary" data-config-link="ebookUrl" href="#" target="_blank" rel="noopener noreferrer">📘 전자책 + 프롬프트 40선 <span class="pending-chip" data-pending-for="ebookUrl" hidden>링크 연결 전</span></a>
+                  <a class="btn btn-ghost" data-config-link="agencyUrl" href="#" target="_blank" rel="noopener noreferrer">🛠 셀러 자동화 세팅 문의 <span class="pending-chip" data-pending-for="agencyUrl" hidden>링크 연결 전</span></a>
+                  <button type="button" class="btn btn-ghost" data-open-pro>Pro 팩 견적 문의 →</button>
+                </div>
+              </div>
             </div>
 
             <div id="gen-history" class="card history-card" hidden>
@@ -301,6 +324,19 @@
                   <button type="button" class="btn btn-mini btn-ghost" id="mr-copy">결과 복사</button>
                 </div>
               </div>
+
+              <div class="funnel-card" id="margin-funnel">
+                <div class="funnel-copy">
+                  <p class="funnel-eyebrow">솔로팀랩 · 다음 단계</p>
+                  <h3>마진이 나오는 상품을 찾았다면, 이제 자동으로 팔리게 세팅하세요</h3>
+                  <p>《AI 4인 팀으로 혼자 사업하기》 전자책 + 프롬프트 40선과 셀러 자동화 세팅으로 상품 등록·카피·CS까지 한 번에 정리해 보세요.</p>
+                </div>
+                <div class="funnel-actions">
+                  <a class="btn btn-primary" data-config-link="ebookUrl" href="#" target="_blank" rel="noopener noreferrer">📘 전자책 + 프롬프트 40선 <span class="pending-chip" data-pending-for="ebookUrl" hidden>링크 연결 전</span></a>
+                  <a class="btn btn-ghost" data-config-link="agencyUrl" href="#" target="_blank" rel="noopener noreferrer">🛠 셀러 자동화 세팅 문의 <span class="pending-chip" data-pending-for="agencyUrl" hidden>링크 연결 전</span></a>
+                  <button type="button" class="btn btn-ghost" data-open-pro>Pro 팩 견적 문의 →</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -349,14 +385,153 @@
           <summary>생성한 카피를 그대로 써도 되나요?</summary>
           <p>네. 다만 상품의 실제 특징과 다른 과장·허위 표현은 넣지 마세요. 표시광고법과 플랫폼 정책에 맞게 다듬어 사용해 주세요.</p>
         </details>
+        <details>
+          <summary>전자책이나 유료 세팅 서비스도 있나요?</summary>
+          <p>네. 아래 솔로팀랩 섹션에서 《AI 4인 팀으로 혼자 사업하기》 전자책·프롬프트 40선, 셀러 자동화 세팅, Pro 팩 사전 신청을 확인할 수 있어요. 무료 도구는 앞으로도 그대로 무료로 쓸 수 있습니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 솔로팀랩 수익화 퍼널 ================= -->
+    <section class="section solo-section" id="solo">
+      <div class="section-head">
+        <p class="eyebrow">솔로팀랩 · SoloTeam Lab</p>
+        <h2>혼자서도 팀처럼 일하는 도구</h2>
+        <p class="section-lead">셀러카피랩은 솔로팀랩의 무료 셀러 도구예요. 혼자 사업을 굴리는 데 필요한 전자책과 자동화 세팅을 함께 준비했어요.</p>
+      </div>
+      <div class="offer-grid">
+        <article class="offer-card featured">
+          <span class="offer-badge">전자책 · 프롬프트 40선</span>
+          <h3>《AI 4인 팀으로 혼자 사업하기》</h3>
+          <p class="offer-lead">기획·제작·검증·판매를 4개 역할로 나눠 AI에게 맡기고, 대표 1명은 방향과 승인만. 30일 안에 첫 매출까지 가는 런칭 플레이북.</p>
+          <ul class="offer-list">
+            <li>PDF 전자책 — 7장 + 부록, 바로 따라 하는 워크시트</li>
+            <li>프롬프트 40선 (PDF + TXT) — 역할별 복붙 프롬프트</li>
+            <li>노션 파이프라인 보드 + 인쇄용 체크리스트 4종</li>
+            <li>스마트스토어·크몽·Gumroad·Etsy 등록 가이드 포함</li>
+          </ul>
+          <div class="offer-price">
+            <span class="offer-price-label">출시 기념</span>
+            <strong>19,900원</strong>
+            <s>정가 29,900원</s>
+          </div>
+          <div class="offer-actions">
+            <a class="btn btn-primary" data-config-link="ebookUrl" href="#" target="_blank" rel="noopener noreferrer">📘 전자책 + 프롬프트 40선 받기 <span class="pending-chip" data-pending-for="ebookUrl" hidden>링크 연결 전</span></a>
+          </div>
+        </article>
+
+        <article class="offer-card">
+          <span class="offer-badge">맞춤 세팅 · 대행</span>
+          <h3>셀러 자동화 세팅</h3>
+          <p class="offer-lead">내 스토어에 맞게 상품명·상세페이지·CS 응대·주문 확인 루틴을 세팅해 드려요. 매번 새 상품을 올릴 때마다 손으로 쓰지 않아도 되게.</p>
+          <ul class="offer-list">
+            <li>스마트스토어·쿠팡 상품명·후킹 카피·해시태그 세팅</li>
+            <li>CS 문의별 응대 템플릿과 자동 답장 문구</li>
+            <li>상품 등록·카피 생성·주문 확인 루틴 자동화</li>
+            <li>1:1 적용 안내 (내 스토어 기준으로 설정)</li>
+          </ul>
+          <div class="offer-price">
+            <span class="offer-price-label">스토어 규모에 맞춰</span>
+            <strong>견적 문의</strong>
+          </div>
+          <div class="offer-actions">
+            <a class="btn btn-ghost" data-config-link="agencyUrl" href="#" target="_blank" rel="noopener noreferrer">🛠 자동화 세팅 견적 문의 <span class="pending-chip" data-pending-for="agencyUrl" hidden>링크 연결 전</span></a>
+            <button type="button" class="btn btn-ghost" data-open-pro>Pro 팩 사전 신청 →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= Pro 팩 사전 신청 ================= -->
+    <section class="section" id="pro">
+      <div class="section-head">
+        <p class="eyebrow">셀러카피랩 Pro 팩 · 사전 신청</p>
+        <h2>상품 100개도 한 번에 — 대량 CSV · 경쟁사 분석 · 자동 업로드</h2>
+        <p class="section-lead">무료 도구는 한 상품씩 만들지만, Pro 팩은 스토어 운영 전체를 자동화해요. 지금 사전 신청·견적 문의를 남겨 주시면 준비되는 순서대로 먼저 안내드릴게요.</p>
+      </div>
+      <div class="pro-grid">
+        <ul class="pro-features">
+          <li><b>📦 대량 CSV 생성</b><span>상품 목록 CSV를 넣으면 상품별 상품명 5안·후킹 카피·해시태그 20개를 한 번에 CSV로 만들어 드려요.</span></li>
+          <li><b>🔍 경쟁사 분석</b><span>같은 카테고리 상위 상품의 상품명 키워드·가격·구성 패턴을 비교표로 정리해 드려요.</span></li>
+          <li><b>🚀 자동 업로드 세팅</b><span>스마트스토어·쿠팡 상품 등록 양식에 맞춰 카피·이미지·옵션을 자동으로 채워 넣는 세팅.</span></li>
+          <li><b>🧩 맞춤 프롬프트 40선</b><span>내 판매 채널과 카테고리에 맞춘 복붙용 프롬프트 세트를 함께 드려요.</span></li>
+        </ul>
+
+        <div class="pro-form-wrap">
+          <form id="pro-form" class="card pro-form" novalidate>
+            <h3 class="card-title">Pro 팩 사전 신청 · 견적 문의</h3>
+            <div class="field">
+              <label for="p-name">이름 <span class="req">*</span></label>
+              <input id="p-name" name="name" type="text" maxlength="20" placeholder="예: 김하늘" autocomplete="name" />
+              <p class="field-error" id="err-p-name" hidden></p>
+            </div>
+            <div class="field">
+              <label for="p-contact">연락처 <span class="req">*</span></label>
+              <input id="p-contact" name="contact" type="text" maxlength="60" placeholder="휴대폰 번호 또는 이메일" autocomplete="tel" />
+              <p class="field-error" id="err-p-contact" hidden></p>
+            </div>
+            <div class="field">
+              <label for="p-channel">판매 채널</label>
+              <select id="p-channel" name="channel">
+                <option value="스마트스토어">스마트스토어</option>
+                <option value="쿠팡">쿠팡</option>
+                <option value="인스타그램·스레드">인스타그램·스레드</option>
+                <option value="당근마켓">당근마켓</option>
+                <option value="여러 채널">여러 채널</option>
+                <option value="아직 없음">아직 없음</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>관심 기능 <span class="opt">(복수 선택)</span></label>
+              <div class="check-grid" role="group" aria-label="관심 기능">
+                <label class="check-pill"><input type="checkbox" name="interest" value="대량 CSV 생성" /> 대량 CSV 생성</label>
+                <label class="check-pill"><input type="checkbox" name="interest" value="경쟁사 분석" /> 경쟁사 분석</label>
+                <label class="check-pill"><input type="checkbox" name="interest" value="자동 업로드 세팅" /> 자동 업로드 세팅</label>
+                <label class="check-pill"><input type="checkbox" name="interest" value="셀러 자동화 세팅" /> 셀러 자동화 세팅</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-message">지금 불편한 점 / 하고 싶은 것 <span class="opt">(선택)</span></label>
+              <textarea id="p-message" name="message" rows="3" maxlength="300" placeholder="예: 상품이 80개인데 상품명을 하나하나 쓰는 게 제일 오래 걸려요."></textarea>
+            </div>
+            <label class="consent-line" for="p-consent">
+              <input id="p-consent" type="checkbox" />
+              <span><strong>[필수]</strong> 사전 신청 응대를 위한 개인정보 수집·이용에 동의합니다. — 수집 항목: 이름, 연락처, 채널, 문의 내용 · 목적: Pro 팩 안내 및 견적 응대 · 보관: 6개월 뒤 파기</span>
+            </label>
+            <p class="field-error" id="err-p-consent" hidden></p>
+            <button type="submit" class="btn btn-primary btn-block">Pro 팩 사전 신청하기</button>
+            <p class="hint">입력한 내용은 이 브라우저에 저장되며, 전송이 연결되면 운영자에게도 발송돼요.</p>
+          </form>
+
+          <div id="pro-done" class="card pro-done" hidden aria-live="polite">
+            <div class="pro-done-icon" aria-hidden="true">✓</div>
+            <h3>사전 신청이 접수되었어요</h3>
+            <p class="muted">아래 접수번호를 보관해 주세요. 준비되는 순서대로 남겨 주신 연락처로 안내드릴게요.</p>
+            <p class="pro-receipt-id" id="pro-id">—</p>
+            <dl class="pro-receipt">
+              <div><dt>이름</dt><dd id="pro-name">—</dd></div>
+              <div><dt>연락처</dt><dd id="pro-contact">—</dd></div>
+              <div><dt>판매 채널</dt><dd id="pro-channel">—</dd></div>
+              <div><dt>관심 기능</dt><dd id="pro-interests">—</dd></div>
+              <div><dt>문의 내용</dt><dd id="pro-message">—</dd></div>
+            </dl>
+            <div class="pro-done-actions">
+              <button type="button" class="btn btn-primary btn-mini" id="pro-copy">신청 내용 복사</button>
+              <a class="btn btn-ghost btn-mini" id="pro-inquiry-link" data-config-link="proInquiryUrl" href="#" target="_blank" rel="noopener noreferrer">견적 문의 링크 열기 <span class="pending-chip" data-pending-for="proInquiryUrl" hidden>링크 연결 전</span></a>
+              <button type="button" class="btn btn-ghost btn-mini" id="pro-new">새 신청 작성</button>
+            </div>
+            <p class="hint" id="pro-sync-note">접수 내용은 이 브라우저에 저장되었습니다. <span id="pro-sync-status"></span></p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <p class="footer-brand">✎ 셀러카피랩</p>
+    <p class="footer-brand">✎ 셀러카피랩 <span class="footer-by">by 솔로팀랩 (SoloTeam Lab)</span></p>
     <p>이 도구는 상품 홍보 문구 작성과 마진 계산을 돕는 참고용 무료 유틸리티입니다. 실제 수수료·세금·정산 조건은 채널 정책을 확인해 주세요.</p>
-    <p>© 2026 셀러카피랩 · 서버 없이 브라우저에서 동작하며, 입력값은 기기에만 저장됩니다.</p>
+    <p class="footer-links"><a href="#solo">전자책·자동화 세팅</a> · <a href="#pro">Pro 팩 사전 신청</a> · <a href="#about">이용 안내</a></p>
+    <p>© 2026 셀러카피랩 · 솔로팀랩 (SoloTeam Lab) — 서버 없이 브라우저에서 동작하며, 입력값은 기기에만 저장됩니다.</p>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

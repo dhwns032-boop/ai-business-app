@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>셀러카피랩 — 상품명·해시태그·홍보문구 10초 생성 + 마진 계산기</title>
+  <meta name="description" content="1인 셀러를 위한 무료 유틸리티. 상품명·후킹 카피·상세페이지 첫 문단·SNS 캡션·해시태그 20개를 10초에 만들고, 스마트스토어 마진과 손익분기 판매가까지 바로 계산해 보세요." />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="셀러카피랩 — 상품명·해시태그 10초 생성" />
+  <meta property="og:description" content="상품명 5안 · 후킹 카피 5안 · 상세페이지 문단 · SNS 캡션 · 해시태그 20개 · 마진 계산기까지 무료로" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 44l4-11 18-18 7 7-18 18-11 4z' fill='%23fff'/%3E%3Cpath d='M38 17l7 7' stroke='%23ffd166' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <span class="brand-logo" aria-hidden="true">✎</span>
+      <span class="brand-name">셀러카피랩</span>
+      <span class="brand-tag">무료</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a href="#generator" id="nav-generator">카피 생성기</a>
+      <a href="#margin" id="nav-margin">마진 계산기</a>
+      <a href="#about">이용 안내</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">1인 셀러를 위한 무료 유틸리티</p>
+        <h1>상품명·해시태그·홍보문구,<br /><span class="hl">10초</span> 만에 뽑아 쓰세요</h1>
+        <p class="lead">
+          상품명 하나만 적으면 스마트스토어 SEO 상품명 5안, 후킹 카피 5안, 상세페이지 첫 문단,
+          SNS 캡션, 해시태그 20개, 홍보 문자까지 한 번에 만들어 드려요.
+          마진 계산기로 남는 장사인지도 바로 확인하세요.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#generator">카피 만들기</a>
+          <a class="btn btn-ghost" href="#margin">마진 계산해 보기</a>
+        </div>
+        <ul class="badges">
+          <li>로그인 없음</li>
+          <li>무제한 무료</li>
+          <li>복사 한 번에</li>
+          <li>오프라인 동작</li>
+        </ul>
+      </div>
+
+      <aside class="hero-preview" aria-hidden="true">
+        <div class="preview-card preview-back"></div>
+        <div class="preview-card preview-main">
+          <p class="preview-label">생성 결과 미리보기</p>
+          <p class="preview-title">무선 미니 가습기</p>
+          <p class="preview-sub">초음파 1분 분무 · USB 충전 · 무소음 28dB</p>
+          <div class="preview-tags">
+            <span>#무선가습기</span><span>#미니가습기</span><span>#자취템</span><span>#가성비템</span>
+          </div>
+          <div class="preview-block">
+            <b>후킹 카피</b>
+            <p>“책상 위 10cm, 건조한 하루를 바꾸는 가장 작은 습관.”</p>
+          </div>
+          <div class="preview-block">
+            <b>마진 계산</b>
+            <p class="preview-num">순이익 <span>6,120원</span> · 마진율 <span>30.8%</span></p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= WORKSPACE ================= -->
+    <section class="workspace" id="workspace">
+      <div id="generator" class="tab-anchor" aria-hidden="true"></div>
+      <div id="margin" class="tab-anchor" aria-hidden="true"></div>
+      <div class="tabs" role="tablist" aria-label="도구 선택">
+        <button type="button" class="tab is-active" role="tab" id="tab-generator" data-tab="generator" aria-selected="true" aria-controls="panel-generator">✍️ 카피·해시태그 생성기</button>
+        <button type="button" class="tab" role="tab" id="tab-margin" data-tab="margin" aria-selected="false" aria-controls="panel-margin">🧮 마진 계산기</button>
+      </div>
+
+      <!-- ===== TAB 1: 카피 생성기 ===== -->
+      <div class="tab-panel" id="panel-generator" role="tabpanel" aria-labelledby="tab-generator">
+        <div class="workspace-grid">
+          <form id="generator-form" class="card input-card" novalidate>
+            <h2 class="card-title">상품 정보 입력</h2>
+
+            <div class="field">
+              <label for="g-product">상품명 <span class="req">*</span></label>
+              <input id="g-product" name="product" type="text" maxlength="40" placeholder="예: 무선 미니 가습기" autocomplete="off" />
+              <p class="field-error" id="err-g-product" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="g-features">핵심 특징·셀링포인트 <span class="opt">(쉼표로 구분)</span></label>
+              <textarea id="g-features" name="features" rows="2" maxlength="200" placeholder="예: 초음파 1분 분무, USB 충전, 무소음 28dB"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="g-target">타깃 고객 <span class="opt">(선택)</span></label>
+              <input id="g-target" name="target" type="text" maxlength="60" placeholder="예: 자취생, 직장인, 차량용" autocomplete="off" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="g-tone">말투 톤</label>
+                <select id="g-tone" name="tone">
+                  <option value="친근한">친근한 (기본)</option>
+                  <option value="실용적">실용적 · 정보형</option>
+                  <option value="감성적">감성적 · 라이프스타일</option>
+                  <option value="프리미엄">프리미엄 · 고급스러운</option>
+                  <option value="유머러스">유머러스 · 가벼운</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="g-channel">판매 채널</label>
+                <select id="g-channel" name="channel">
+                  <option value="스마트스토어">스마트스토어</option>
+                  <option value="쿠팡">쿠팡</option>
+                  <option value="인스타그램">인스타그램</option>
+                  <option value="스레드">스레드</option>
+                  <option value="당근마켓">당근마켓</option>
+                  <option value="카카오톡 채널">카카오톡 채널</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="g-price">가격·할인 문구 <span class="opt">(선택)</span></label>
+              <input id="g-price" name="price" type="text" maxlength="40" placeholder="예: 19,900원 · 오늘까지 30% 할인" autocomplete="off" />
+            </div>
+
+            <p id="generator-form-error" class="form-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block">카피 생성하기 ✦</button>
+              <div class="form-actions-sub">
+                <button type="button" class="btn btn-mini btn-ghost" id="g-example">예시 채우기</button>
+                <button type="button" class="btn btn-mini btn-ghost" id="g-clear">입력 비우기</button>
+              </div>
+            </div>
+            <p class="hint">입력한 내용은 서버로 전송되지 않고 이 브라우저에서만 처리돼요.</p>
+          </form>
+
+          <div class="output-col">
+            <div id="gen-empty" class="card empty-state">
+              <div class="empty-icon" aria-hidden="true">✍️</div>
+              <h3>왼쪽에 상품명을 적고 <br />[카피 생성하기]를 눌러 보세요</h3>
+              <p class="muted">상품명 5안 · 후킹 카피 5안 · 상세페이지 문단 · SNS 캡션 · 해시태그 20개 · 홍보 문자가 한 번에 나와요.</p>
+              <ul class="empty-list">
+                <li>상품명은 50자 이내로, 앞쪽에 핵심 키워드를 배치해요.</li>
+                <li>특징은 쉼표로 2~4개 적을수록 카피가 구체적으로 나와요.</li>
+                <li>마음에 안 들면 [다시 생성]으로 다른 문장을 받아 보세요.</li>
+              </ul>
+            </div>
+
+            <div id="gen-result" class="result-stack" hidden aria-live="polite">
+              <div class="card result-head">
+                <div class="result-head-text">
+                  <p class="eyebrow">생성 결과</p>
+                  <h3 id="gen-title">—</h3>
+                  <p class="muted small" id="gen-meta">—</p>
+                </div>
+                <div class="result-tools">
+                  <button type="button" class="btn btn-mini btn-primary" id="gen-copy-all">전체 복사</button>
+                  <button type="button" class="btn btn-mini btn-ghost" id="gen-download">TXT 다운로드</button>
+                  <button type="button" class="btn btn-mini btn-ghost" id="gen-again">다시 생성 ↻</button>
+                </div>
+              </div>
+              <div id="gen-blocks" class="blocks"></div>
+            </div>
+
+            <div id="gen-history" class="card history-card" hidden>
+              <h3 class="history-title">최근 생성 기록</h3>
+              <div id="gen-history-list" class="history-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TAB 2: 마진 계산기 ===== -->
+      <div class="tab-panel" id="panel-margin" role="tabpanel" aria-labelledby="tab-margin" hidden>
+        <div class="workspace-grid">
+          <form id="margin-form" class="card input-card" novalidate>
+            <h2 class="card-title">판매 조건 입력</h2>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="m-price">판매가 <span class="req">*</span></label>
+                <div class="input-unit"><input id="m-price" name="price" type="number" min="0" step="100" inputmode="numeric" placeholder="19900" /><span>원</span></div>
+                <p class="field-error" id="err-m-price" hidden></p>
+              </div>
+              <div class="field">
+                <label for="m-cost">상품 원가 <span class="req">*</span></label>
+                <div class="input-unit"><input id="m-cost" name="cost" type="number" min="0" step="100" inputmode="numeric" placeholder="8000" /><span>원</span></div>
+                <p class="field-error" id="err-m-cost" hidden></p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="m-shipping">배송비 (내 부담)</label>
+                <div class="input-unit"><input id="m-shipping" name="shipping" type="number" min="0" step="100" inputmode="numeric" value="3000" /><span>원</span></div>
+              </div>
+              <div class="field">
+                <label for="m-packing">포장·부자재</label>
+                <div class="input-unit"><input id="m-packing" name="packing" type="number" min="0" step="100" inputmode="numeric" value="500" /><span>원</span></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="m-channel">판매 채널 (수수료 프리셋)</label>
+              <select id="m-channel" name="channel">
+                <option value="4.5">스마트스토어 — 4.5%</option>
+                <option value="10.8">쿠팡 — 10.8%</option>
+                <option value="2">네이버 쇼핑 — 2%</option>
+                <option value="0">직접 판매 — 0%</option>
+                <option value="custom">직접 입력</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="m-fee">채널 수수료율</label>
+                <div class="input-unit"><input id="m-fee" name="fee" type="number" min="0" max="60" step="0.1" value="4.5" /><span>%</span></div>
+                <p class="field-error" id="err-m-fee" hidden></p>
+                <p class="hint">카테고리별로 다르니 실제 값을 확인하세요.</p>
+              </div>
+              <div class="field">
+                <label for="m-etc">결제·기타 수수료율</label>
+                <div class="input-unit"><input id="m-etc" name="etc" type="number" min="0" max="30" step="0.1" value="1.5" /><span>%</span></div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="m-ad">건당 광고비</label>
+                <div class="input-unit"><input id="m-ad" name="ad" type="number" min="0" step="100" value="0" /><span>원</span></div>
+              </div>
+              <div class="field">
+                <label for="m-return">반품률</label>
+                <div class="input-unit"><input id="m-return" name="returnRate" type="number" min="0" max="100" step="0.5" value="5" /><span>%</span></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="m-target">목표 마진율 <span class="opt">(선택)</span></label>
+              <div class="input-unit"><input id="m-target" name="target" type="number" min="0" max="90" step="1" value="25" /><span>%</span></div>
+              <p class="hint">목표 마진율을 달성하려면 판매가를 얼마로 잡아야 하는지 알려 드려요.</p>
+            </div>
+
+            <p id="margin-form-error" class="form-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block">마진 계산하기</button>
+              <div class="form-actions-sub">
+                <button type="button" class="btn btn-mini btn-ghost" id="m-example">예시 채우기</button>
+                <button type="button" class="btn btn-mini btn-ghost" id="m-reset">초기화</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="output-col">
+            <div id="margin-empty" class="card empty-state">
+              <div class="empty-icon" aria-hidden="true">🧮</div>
+              <h3>판매가와 원가를 넣으면<br />남는 돈을 바로 계산해 드려요</h3>
+              <p class="muted">수수료·배송비·포장비·광고비·반품 손실까지 반영한 순이익과 마진율, 손익분기 판매가, 목표 마진 달성 판매가를 보여 드려요.</p>
+            </div>
+
+            <div id="margin-result" class="result-stack" hidden aria-live="polite">
+              <div class="card margin-headline">
+                <div class="headline-main">
+                  <p class="eyebrow">예상 순이익</p>
+                  <p class="headline-num" id="mr-profit">—</p>
+                  <p class="headline-sub" id="mr-profit-sub">—</p>
+                </div>
+                <div class="headline-side">
+                  <div class="rate-box">
+                    <span class="rate-label">마진율</span>
+                    <strong id="mr-rate">—</strong>
+                  </div>
+                  <span class="rating-badge" id="mr-rating">—</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4 class="block-title">금액 구성</h4>
+                <div class="bar-wrap" id="mr-bar" aria-hidden="true"></div>
+                <ul class="breakdown" id="mr-breakdown"></ul>
+              </div>
+
+              <div class="card">
+                <h4 class="block-title">가격 전략</h4>
+                <div class="price-strategy" id="mr-strategy"></div>
+                <h5 class="sub-title">판매가 시뮬레이션</h5>
+                <div class="table-wrap">
+                  <table class="sim-table" id="mr-sim"></table>
+                </div>
+                <div class="result-tools">
+                  <button type="button" class="btn btn-mini btn-ghost" id="mr-copy">결과 복사</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT / HOW ================= -->
+    <section class="section" id="about">
+      <div class="section-head">
+        <p class="eyebrow">이용 안내</p>
+        <h2>이렇게 쓰면 됩니다</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-no">01</span>
+          <h3>상품 정보 입력</h3>
+          <p>상품명과 핵심 특징 2~4개만 적으면 돼요. 타깃 고객과 가격을 넣으면 카피가 더 구체적으로 나옵니다.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-no">02</span>
+          <h3>카피 생성 · 복사</h3>
+          <p>상품명·후킹 카피·상세페이지 문단·SNS 캡션·해시태그·홍보 문자 6종이 나와요. 블록별 [복사]로 바로 붙여 넣으세요.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-no">03</span>
+          <h3>마진 확인 후 가격 결정</h3>
+          <p>마진 계산기에서 수수료와 배송비를 넣으면 손익분기 판매가와 목표 마진 판매가를 알려 드려요.</p>
+        </article>
+      </div>
+
+      <div class="faq">
+        <h3 class="faq-title">자주 묻는 질문</h3>
+        <details>
+          <summary>정말 무료인가요? 가입해야 하나요?</summary>
+          <p>네, 지금은 로그인·결제 없이 무제한으로 쓸 수 있어요. 생성 기록은 이 브라우저에만 저장됩니다.</p>
+        </details>
+        <details>
+          <summary>AI가 문장을 만들어 주나요?</summary>
+          <p>이 버전은 상품 정보를 조합하는 규칙 기반 카피 엔진을 브라우저 안에서 돌려요. 서버나 API 키 없이도 즉시 동작하고, 같은 입력에는 같은 결과가 나옵니다. [다시 생성]을 누르면 다른 문장 조합을 받을 수 있어요.</p>
+        </details>
+        <details>
+          <summary>마진 계산에 세금도 포함되나요?</summary>
+          <p>부가세·소득세·카테고리별 실제 수수료는 반영되지 않아요. 참고용 시뮬레이션이므로 실제 정산 내역과 함께 확인해 주세요.</p>
+        </details>
+        <details>
+          <summary>생성한 카피를 그대로 써도 되나요?</summary>
+          <p>네. 다만 상품의 실제 특징과 다른 과장·허위 표현은 넣지 마세요. 표시광고법과 플랫폼 정책에 맞게 다듬어 사용해 주세요.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">✎ 셀러카피랩</p>
+    <p>이 도구는 상품 홍보 문구 작성과 마진 계산을 돕는 참고용 무료 유틸리티입니다. 실제 수수료·세금·정산 조건은 채널 정책을 확인해 주세요.</p>
+    <p>© 2026 셀러카피랩 · 서버 없이 브라우저에서 동작하며, 입력값은 기기에만 저장됩니다.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>달빛결 | 무료 사주·오늘의 운세·3장 타로</title>
+  <meta name="description" content="생년월일시로 읽는 오늘의 사주 키워드와 운세, 직접 뽑는 3장 타로 해석까지 무료로 체험해 보세요. 마음에 들면 심층 유료 상담도 신청할 수 있습니다." />
+  <meta name="theme-color" content="#0b0a1a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="달빛결 — 오늘의 기운을 세 장의 카드로" />
+  <meta property="og:description" content="생년월일시 기반 오늘의 사주 키워드 + 인터랙티브 3장 타로 무료 체험" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9c46a'/%3E%3Cstop offset='1' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b0a1a'/%3E%3Cpath d='M42 12a22 22 0 1 0 10 38A18 18 0 0 1 42 12z' fill='url(%23g)'/%3E%3Ccircle cx='46' cy='20' r='3' fill='%23e9c46a'/%3E%3Ccircle cx='52' cy='30' r='1.6' fill='%23e9c46a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top"><span class="brand-mark">✦</span> 달빛결 <span class="brand-sub">사주 · 타로</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="#fortune">오늘의 운세</a>
+      <a href="#tarot">타로 3장</a>
+      <a href="#consult">심층 상담</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <p class="eyebrow">✦ 달빛결 · 무료 체험</p>
+      <h1>오늘의 기운을,<br /><span class="grad">세 장의 카드</span>로 읽다</h1>
+      <p class="lead">
+        생년월일시로 오늘의 사주 키워드를 확인하고, 직접 고른 타로 3장으로 오늘의 흐름을 풀어 드려요.
+        로그인도, 결제도 없이 바로 체험해 보세요.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#fortune">무료로 오늘의 운세 보기</a>
+        <a class="btn btn-ghost" href="#tarot">타로 카드 뽑기</a>
+      </div>
+      <ul class="hero-points">
+        <li>✦ 만세력 간이 계산</li>
+        <li>✦ 22장 메이저 타로</li>
+        <li>✦ 3분이면 끝나는 체험</li>
+        <li>✦ 심층 유료 상담 접수</li>
+      </ul>
+    </section>
+
+    <!-- ================= STEP 01 · 오늘의 운세 ================= -->
+    <section class="section" id="fortune">
+      <div class="section-head">
+        <p class="step">STEP 01</p>
+        <h2>생년월일시로 보는 사주·오늘의 운세</h2>
+        <p class="muted">태어난 날짜와 시간으로 사주 네 기둥(년·월·일·시)을 간이로 세우고, 오늘 일진과의 관계로 오늘의 흐름을 읽어 드려요.</p>
+      </div>
+
+      <form id="fortune-form" class="panel form-grid" novalidate>
+        <div class="field">
+          <label for="f-name">이름 <span class="opt">(선택)</span></label>
+          <input id="f-name" name="name" type="text" maxlength="20" placeholder="예: 준영" autocomplete="given-name" />
+        </div>
+        <div class="field">
+          <label for="f-birth">생년월일 <span class="req">*</span></label>
+          <input id="f-birth" name="birth" type="date" min="1900-01-01" required />
+          <p class="hint">양력 기준 · 절기 경계일은 ±1일 오차가 있을 수 있어요.</p>
+        </div>
+        <div class="field">
+          <label for="f-time">태어난 시간 <span class="opt">(선택)</span></label>
+          <input id="f-time" name="time" type="time" />
+          <label class="check-inline" for="f-time-unknown">
+            <input id="f-time-unknown" type="checkbox" checked /> 시간을 몰라요
+          </label>
+        </div>
+        <div class="field field-full">
+          <p id="fortune-form-error" class="form-error" role="alert" hidden></p>
+        </div>
+        <div class="field field-full">
+          <button class="btn btn-primary btn-block" type="submit">오늘의 사주·운세 보기</button>
+          <p class="hint center">입력한 정보는 이 브라우저 안에서만 계산에 쓰여요.</p>
+        </div>
+      </form>
+
+      <div id="fortune-result" class="result-stack" hidden aria-live="polite">
+        <article class="panel result-card">
+          <header class="result-head">
+            <div class="result-head-text">
+              <p class="eyebrow">사주 요약</p>
+              <h3 id="fr-title">—</h3>
+              <p class="muted" id="fr-sub">—</p>
+              <p class="stem-desc" id="fr-stem-desc">—</p>
+            </div>
+            <div class="pillars" id="fr-pillars" aria-label="사주 네 기둥"></div>
+          </header>
+          <div class="elements">
+            <h4>오행 분포</h4>
+            <div id="fr-elements" class="element-bars"></div>
+            <p class="muted small" id="fr-elements-note"></p>
+          </div>
+        </article>
+
+        <article class="panel result-card today-card">
+          <header class="today-head">
+            <div class="today-head-text">
+              <p class="eyebrow">오늘의 운세 · <span id="fr-today-date"></span></p>
+              <h3 id="fr-today-title">—</h3>
+              <p class="muted" id="fr-today-desc">—</p>
+            </div>
+            <div class="score-ring" id="fr-ring" style="--score: 0" aria-label="오늘의 운세 점수">
+              <div class="score-ring-inner"><strong id="fr-score">0</strong><span>점</span></div>
+            </div>
+          </header>
+          <div id="fr-keywords" class="chip-row"></div>
+          <div id="fr-scores" class="score-grid"></div>
+          <div id="fr-lucky" class="lucky-grid"></div>
+          <p id="fr-advice" class="advice"></p>
+          <div class="result-actions">
+            <a class="btn btn-ghost" href="#tarot">이어서 타로 3장 뽑기 →</a>
+            <a class="btn btn-ghost" href="#consult">심층 상담 신청</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= STEP 02 · 타로 ================= -->
+    <section class="section" id="tarot">
+      <div class="section-head">
+        <p class="step">STEP 02</p>
+        <h2>타로 3장 — 직접 고르는 오늘의 흐름</h2>
+        <p class="muted">
+          카드를 섞어 두었어요. 직감이 가는 카드 <strong>3장</strong>을 차례로 눌러 주세요.
+          <br class="only-wide" /><span class="slot-hint">1장 — 지금의 흐름 · 2장 — 현재의 핵심 · 3장 — 앞으로의 조언</span>
+        </p>
+      </div>
+
+      <div class="panel tarot-panel">
+        <div class="tarot-toolbar">
+          <span id="tarot-progress" class="progress-text" aria-live="polite">0 / 3 선택</span>
+          <div class="tarot-toolbar-btns">
+            <button id="tarot-auto" class="btn btn-small btn-ghost" type="button">자동으로 3장 뽑기</button>
+            <button id="tarot-reset" class="btn btn-small btn-ghost" type="button">처음부터 다시</button>
+          </div>
+        </div>
+
+        <div id="tarot-deck" class="tarot-deck" aria-label="타로 카드 22장"></div>
+        <p id="tarot-empty" class="tarot-empty">아직 뽑은 카드가 없어요. 카드를 눌러 첫 장을 열어 보세요.</p>
+        <div id="tarot-result" class="tarot-result" hidden aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 03 · 심층 상담 ================= -->
+    <section class="section" id="consult">
+      <div class="section-head">
+        <p class="step">STEP 03</p>
+        <h2>심층 유료 상담 신청</h2>
+        <p class="muted">무료 체험이 마음에 들었다면, 사주·타로 전문 상담으로 더 깊이 풀어 드려요. 아래에서 원하는 상담을 골라 신청해 주세요.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card">
+          <p class="price-name">타로 심층 5장</p>
+          <p class="price-amount">29,000원</p>
+          <p class="price-meta">약 25분 · 텍스트 리포트</p>
+          <ul>
+            <li>고민 하나를 5장 스프레드로 해석</li>
+            <li>선택지별 흐름과 주의점 정리</li>
+          </ul>
+        </article>
+        <article class="price-card">
+          <p class="price-name">종합 사주 풀이</p>
+          <p class="price-amount">39,000원</p>
+          <p class="price-meta">약 35분 · 텍스트 리포트</p>
+          <ul>
+            <li>사주 여덟 글자 + 오행 균형 해설</li>
+            <li>성격·적성·올해 흐름 정리</li>
+          </ul>
+        </article>
+        <article class="price-card featured">
+          <p class="price-badge">가장 많이 찾아요</p>
+          <p class="price-name">연애·궁합 풀이</p>
+          <p class="price-amount">49,000원</p>
+          <p class="price-meta">약 45분 · 텍스트 리포트</p>
+          <ul>
+            <li>두 사람의 사주·오행 궁합</li>
+            <li>관계의 강점과 조심할 지점</li>
+          </ul>
+        </article>
+        <article class="price-card">
+          <p class="price-name">재물·사업운 풀이</p>
+          <p class="price-amount">59,000원</p>
+          <p class="price-meta">약 45분 · 텍스트 리포트</p>
+          <ul>
+            <li>재물운·사업운의 흐름과 시기</li>
+            <li>돈을 다루는 습관과 주의점</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="consult-wrap">
+        <form id="consult-form" class="panel consult-form" novalidate>
+          <h3 class="form-title">상담 신청서</h3>
+          <div class="field">
+            <label for="c-name">이름 <span class="req">*</span></label>
+            <input id="c-name" name="name" type="text" maxlength="20" placeholder="상담 받으실 분의 이름" autocomplete="name" />
+            <p class="field-error" id="err-c-name" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-contact">연락처 <span class="req">*</span></label>
+            <input id="c-contact" name="contact" type="text" maxlength="60" placeholder="휴대폰 번호 또는 이메일" autocomplete="tel" />
+            <p class="field-error" id="err-c-contact" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-birth">생년월일 <span class="req">*</span></label>
+            <input id="c-birth" name="birth" type="date" min="1900-01-01" />
+            <p class="field-error" id="err-c-birth" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-time">태어난 시간 <span class="opt">(선택)</span></label>
+            <input id="c-time" name="time" type="time" />
+            <label class="check-inline" for="c-time-unknown">
+              <input id="c-time-unknown" type="checkbox" checked /> 시간을 몰라요
+            </label>
+            <p class="field-error" id="err-c-time" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-product">상담 상품 <span class="req">*</span></label>
+            <select id="c-product" name="product">
+              <option value="">상담 상품을 선택해 주세요</option>
+              <option value="타로 심층 5장">타로 심층 5장 · 29,000원</option>
+              <option value="종합 사주 풀이">종합 사주 풀이 · 39,000원</option>
+              <option value="연애·궁합 풀이">연애·궁합 풀이 · 49,000원</option>
+              <option value="재물·사업운 풀이">재물·사업운 풀이 · 59,000원</option>
+            </select>
+            <p class="field-error" id="err-c-product" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-slot">희망 시간대 <span class="req">*</span></label>
+            <select id="c-slot" name="slot">
+              <option value="">희망 시간대를 선택해 주세요</option>
+              <option value="평일 오전 (10~12시)">평일 오전 (10~12시)</option>
+              <option value="평일 오후 (13~18시)">평일 오후 (13~18시)</option>
+              <option value="평일 저녁 (19~22시)">평일 저녁 (19~22시)</option>
+              <option value="주말 오전 (10~12시)">주말 오전 (10~12시)</option>
+              <option value="주말 오후 (13~18시)">주말 오후 (13~18시)</option>
+              <option value="아무 때나 괜찮아요">아무 때나 괜찮아요</option>
+            </select>
+            <p class="field-error" id="err-c-slot" hidden></p>
+          </div>
+          <div class="field field-full">
+            <label>상담 방식 <span class="req">*</span></label>
+            <div class="radio-row" role="radiogroup" aria-label="상담 방식">
+              <label class="radio-pill"><input type="radio" id="c-method-kakao" name="method" value="카카오톡" checked /> 카카오톡</label>
+              <label class="radio-pill"><input type="radio" id="c-method-phone" name="method" value="전화" /> 전화</label>
+              <label class="radio-pill"><input type="radio" id="c-method-email" name="method" value="이메일" /> 이메일</label>
+            </div>
+            <p class="field-error" id="err-c-method" hidden></p>
+          </div>
+          <div class="field field-full">
+            <label for="c-question">궁금한 점 / 질문 내용 <span class="req">*</span></label>
+            <textarea id="c-question" name="question" rows="4" maxlength="500" placeholder="예: 이번 달 이직을 해도 될까요? 지금 다니는 회사와 새로 제안받은 곳 사이에서 고민이에요."></textarea>
+            <p class="char-count"><span id="c-question-count">0</span> / 500자</p>
+            <p class="field-error" id="err-c-question" hidden></p>
+          </div>
+          <div class="field field-full">
+            <label class="consent-box" for="c-consent">
+              <input id="c-consent" name="consent" type="checkbox" />
+              <span><strong>[필수]</strong> 개인정보 수집·이용에 동의합니다. — 수집 항목: 이름, 연락처, 생년월일시, 질문 내용 · 이용 목적: 상담 응대 및 결과 안내 · 보관 기간: 상담 종료 후 6개월 뒤 파기 · 동의를 거부할 수 있으나 이 경우 접수가 어렵습니다.</span>
+            </label>
+            <p class="field-error" id="err-c-consent" hidden></p>
+          </div>
+          <div class="field field-full">
+            <button class="btn btn-primary btn-block" type="submit">심층 상담 신청하기</button>
+            <p class="hint center">신청 후 24시간 이내에 선택하신 방법으로 결제·일정 안내를 드려요.</p>
+          </div>
+        </form>
+
+        <div id="consult-done" class="panel consult-done" hidden aria-live="polite">
+          <div class="done-icon" aria-hidden="true">✓</div>
+          <h3>접수가 완료되었어요</h3>
+          <p class="muted">아래 접수번호를 보관해 주세요. 24시간 이내에 선택하신 방법으로 연락드립니다.</p>
+          <p class="receipt-id" id="cd-id">—</p>
+          <dl class="receipt">
+            <div><dt>이름</dt><dd id="cd-name">—</dd></div>
+            <div><dt>상담 상품</dt><dd id="cd-product">—</dd></div>
+            <div><dt>상담 방식</dt><dd id="cd-method">—</dd></div>
+            <div><dt>희망 시간대</dt><dd id="cd-slot">—</dd></div>
+            <div><dt>연락처</dt><dd id="cd-contact">—</dd></div>
+            <div><dt>질문 요약</dt><dd id="cd-question">—</dd></div>
+          </dl>
+          <div class="result-actions center">
+            <button id="cd-copy" class="btn btn-ghost btn-small" type="button">접수 내용 복사</button>
+            <button id="cd-new" class="btn btn-primary btn-small" type="button">새 신청서 작성</button>
+          </div>
+          <p class="hint">※ 체험용 프로토타입에서는 접수 내용이 이 브라우저에만 저장됩니다. 실제 운영 시 이메일·폼 서비스로 전송되도록 연결하면 됩니다.</p>
+        </div>
+      </div>
+
+      <div id="consult-history" class="panel consult-history" hidden>
+        <h4>이 브라우저에 저장된 내 접수 내역</h4>
+        <div id="consult-history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">✦ 달빛결 — 사주 · 타로</p>
+    <p>이 페이지의 운세·타로 해석은 전통 명리·타로 상징을 바탕으로 한 재미와 참고용 콘텐츠이며, 의학·법률·투자 등 전문적 판단을 대신하지 않습니다.</p>
+    <p>18세 이상 이용을 권장하며, 중요한 결정은 전문가와 상담해 주세요. · © 2026 달빛결</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

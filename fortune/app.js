@@ -1092,18 +1092,21 @@ var CONFIG = {
 
   var lastRecord = null;
 
-  function syncConfigLink(el, url, pendingLabel) {
+  function syncConfigLink(el, url, pendingLabel, hideWhenUnset) {
     if (!el) return;
     if (isHttpUrl(url)) {
       el.href = String(url).trim();
       el.removeAttribute('aria-disabled');
       el.classList.remove('is-pending');
       el.title = '';
+      el.hidden = false;
     } else {
       el.href = '#';
       el.setAttribute('aria-disabled', 'true');
       el.classList.add('is-pending');
       el.title = pendingLabel || '링크 연결 전';
+      /* 주소가 비어 있는 선택 버튼(스마트스토어 등)은 화면에서 완전히 숨김 */
+      if (hideWhenUnset) el.hidden = true;
     }
   }
 
@@ -1129,14 +1132,23 @@ var CONFIG = {
     if (!el) return;
     var pending = [];
     if (!isHttpUrl(CONFIG.kakaoOpenChatUrl)) pending.push('오픈채팅 링크');
-    if (!isHttpUrl(CONFIG.naverSmartStoreUrl)) pending.push('결제 링크');
+    /* naverSmartStoreUrl은 비어 있으면 버튼 자체를 숨기므로 미연결 안내에서 제외 */
     if (!getBankInfo().text) pending.push('계좌 정보');
     if (pending.length === 0) {
       el.textContent = '결제·연락 버튼이 모두 연결되어 있어요.';
-    } else if (pending.length === 3) {
-      el.textContent = '오픈채팅/결제 링크 연결 전 · 계좌 정보 연결 전 — 주문서를 복사해 운영자에게 전달해 주세요.';
     } else {
       el.textContent = pending.join(' · ') + ' 연결 전 — 연결된 버튼으로 진행하거나 주문서를 복사해 전달해 주세요.';
+    }
+  }
+
+  /* 결제 안내 1단계 문구: 스마트스토어 결제 버튼이 보일 때만 '결제 버튼' 안내 */
+  function updatePayStepText() {
+    var el = $('cd-step-pay');
+    if (!el) return;
+    if (isHttpUrl(CONFIG.naverSmartStoreUrl)) {
+      el.innerHTML = '<strong>결제</strong> 버튼으로 카드결제하거나, 아래 <strong>입금 계좌</strong>로 상담 금액을 보내 주세요.';
+    } else {
+      el.innerHTML = '아래 <strong>입금 계좌</strong>로 상담 금액을 보내 주세요.';
     }
   }
 
@@ -1220,8 +1232,9 @@ var CONFIG = {
     if ($('cd-question')) $('cd-question').textContent = record.question;
 
     syncConfigLink($('cd-kakao'), CONFIG.kakaoOpenChatUrl, '오픈채팅 링크 연결 전');
-    syncConfigLink($('cd-store'), CONFIG.naverSmartStoreUrl, '결제 링크 연결 전');
+    syncConfigLink($('cd-store'), CONFIG.naverSmartStoreUrl, '결제 링크 연결 전', true);
     renderBankBox();
+    updatePayStepText();
     updatePaymentStatus();
     setSyncStatus('idle');
 

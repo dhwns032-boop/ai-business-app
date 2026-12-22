@@ -291,7 +291,7 @@
           <div id="cd-payment" class="pay-panel">
             <h4 class="pay-title">결제·연락 진행 순서</h4>
             <ol class="pay-steps">
-              <li><b>1</b><span><strong>결제</strong> 버튼으로 카드결제하거나, 아래 <strong>입금 계좌</strong>로 상담 금액을 보내 주세요.</span></li>
+              <li><b>1</b><span id="cd-step-pay">아래 <strong>입금 계좌</strong>로 상담 금액을 보내 주세요.</span></li>
               <li><b>2</b><span><strong>주문서 1클릭 복사</strong>를 누른 뒤 <strong>카카오톡 오픈채팅</strong>에 붙여 넣어 접수번호를 전달해 주세요.</span></li>
               <li><b>3</b><span>입금·접수 확인 후 선택하신 상담 방식으로 24시간 이내에 연락드려요.</span></li>
             </ol>
@@ -306,7 +306,7 @@
 
             <div class="pay-actions">
               <a class="btn btn-primary" id="cd-kakao" href="#" target="_blank" rel="noopener noreferrer">💬 카카오톡 오픈채팅으로 접수번호 전달</a>
-              <a class="btn btn-ghost" id="cd-store" href="#" target="_blank" rel="noopener noreferrer">🛒 네이버 스마트스토어에서 결제하기</a>
+              <a class="btn btn-ghost" id="cd-store" href="#" target="_blank" rel="noopener noreferrer" hidden>🛒 네이버 스마트스토어에서 결제하기</a>
               <button type="button" class="btn btn-ghost" id="cd-copy-order">📋 주문서 1클릭 복사</button>
             </div>
             <p class="pay-status" id="cd-link-status" role="status" aria-live="polite"></p>

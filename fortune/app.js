@@ -17,7 +17,7 @@ var CONFIG = {
     account: '3333393356378',
     holder: '노바리뉴어스'
   },
-  webhookUrl: ''
+  webhookUrl: 'https://formspree.io/f/xpproayb'
 };
 
 /* =====================================================================
@@ -1190,7 +1190,11 @@ var CONFIG = {
       body.push('payload=' + encodeURIComponent(JSON.stringify(payload)));
       fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          /* Formspree는 Accept: application/json 이 있어야 CORS 오류 없이 JSON(200) 응답 */
+          'Accept': 'application/json'
+        },
         body: body.join('&'),
         keepalive: true
       }).then(function (res) {

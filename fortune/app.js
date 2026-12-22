@@ -10,7 +10,7 @@
    ※ 비워 둔 항목은 화면에 '오픈채팅/결제 링크 연결 전' 안내가 자연스럽게 표시됩니다.
    ===================================================================== */
 var CONFIG = {
-  kakaoOpenChatUrl: '',
+  kakaoOpenChatUrl: 'https://open.kakao.com/o/sUvioB2i',
   naverSmartStoreUrl: '',
   bankInfo: {
     bank: '카카오뱅크',

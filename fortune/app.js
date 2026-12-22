@@ -13,9 +13,9 @@ var CONFIG = {
   kakaoOpenChatUrl: '',
   naverSmartStoreUrl: '',
   bankInfo: {
-    bank: '',
-    account: '',
-    holder: ''
+    bank: '카카오뱅크',
+    account: '3333393356378',
+    holder: '노바리뉴어스'
   },
   webhookUrl: ''
 };
